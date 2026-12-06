@@ -37,10 +37,11 @@ export function hasItem(state, itemId) {
   return state.inventory.includes(itemId);
 }
 
-/** Pick an item up (no duplicates) and select it, so the player can use it. */
+/** Pick an item up (no duplicates). It is not auto-selected: the player picks
+ * an item up again to use it, so a fresh pickup never gets "used" on the next
+ * hotspot by accident. */
 export function addItem(state, itemId) {
   if (!hasItem(state, itemId)) state.inventory.push(itemId);
-  state.selectedItem = itemId;
 }
 
 /** Take an item out of the inventory (used up) and clear the selection. */

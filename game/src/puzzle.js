@@ -16,6 +16,16 @@ export function resolveClick(state, hotspotId, itemId) {
   state.lastClicked = hotspotId;
   advanceClock(state);
 
+  // The garden door opens on a plain click once the lantern burns, even when
+  // the player is still holding an item up: the puzzle is solved, and no
+  // selected match should stand between the player and the win.
+  if (hotspotId === 'door' && f.lanternLit && !f.won) {
+    f.doorOpened = true;
+    f.won = true;
+    say(state, 'Narrator', 'The lantern burns gold. The garden door swings open — and Milo trots out into the fireflies.');
+    return 'win';
+  }
+
   // Using an item on a hotspot always beats a plain look.
   if (itemId) return useItemOn(state, hotspotId, itemId);
 
@@ -103,6 +113,7 @@ function useItemOn(state, hotspotId, itemId) {
     }
     if (!f.lanternLit) {
       f.lanternLit = true;
+      state.selectedItem = null; // the match is spent; nothing stays selected
       say(state, 'Milo', 'The match flares — and the lantern catches, gold and warm. Milo purrs.');
       return 'light';
     }
